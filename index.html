@@ -7,10 +7,10 @@
     html, body {
         margin: 0;
         padding: 0;
-        background: #000;
         width: 100%;
         height: 100%;
         overflow: hidden;
+        background: black;
         font-family: Arial, sans-serif;
     }
 
@@ -20,80 +20,66 @@
         left: 0;
     }
 
-    .center-text {
+    .text {
         position: absolute;
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        color: #fff;
+        color: white;
         font-size: 80px;
         letter-spacing: 10px;
-        z-index: 2;
+        z-index: 10;
         user-select: none;
     }
 </style>
 </head>
 <body>
 
-<canvas id="web"></canvas>
-<div class="center-text">ZENO</div>
+<canvas id="stars"></canvas>
+<div class="text">ZENO</div>
 
 <script>
-const canvas = document.getElementById("web");
+const canvas = document.getElementById("stars");
 const ctx = canvas.getContext("2d");
 
-function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resize);
-resize();
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
 
-let t = 0;
+let stars = [];
 
-function drawWeb(cx, cy, radius, strands) {
-    ctx.strokeStyle = "#800080";
-    ctx.lineWidth = 1;
-
-    for (let i = 0; i < strands; i++) {
-        const angle = (Math.PI * 2 / strands) * i + t;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(
-            cx + Math.cos(angle) * radius,
-            cy + Math.sin(angle) * radius
-        );
-        ctx.stroke();
-    }
-
-    for (let r = 20; r < radius; r += 25) {
-        ctx.beginPath();
-        for (let i = 0; i <= strands; i++) {
-            const angle = (Math.PI * 2 / strands) * i + t;
-            ctx.lineTo(
-                cx + Math.cos(angle) * r,
-                cy + Math.sin(angle) * r
-            );
-        }
-        ctx.stroke();
-    }
+for (let i = 0; i < 150; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.5 + 0.5,
+        speed: Math.random() * 0.3 + 0.1
+    });
 }
 
 function animate() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    drawWeb(
-        canvas.width / 2,
-        canvas.height / 2,
-        200,
-        16
-    );
+    ctx.fillStyle = "violet";
+    stars.forEach(star => {
+        star.y += star.speed;
+        if (star.y > canvas.height) {
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+    });
 
-    t += 0.002;
     requestAnimationFrame(animate);
 }
 
 animate();
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
 </script>
 
 </body>
